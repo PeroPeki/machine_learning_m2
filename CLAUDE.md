@@ -6,7 +6,7 @@ Group project for the Machine Learning course (1st year MEI/MEB, Coimbra Enginee
 - M2: supervised learning (shortlist of classifiers, cross-validation, fine-tuning, metrics chosen from the data) and unsupervised learning (test whether clustering as a preprocessing step improves the classifiers, evaluated with unsupervised metrics).
 - The assignment texts in `docs/` are the source of truth. When a change relates to a requirement, name the point (for example "M1 point 3", "M2 2.2").
 - Lecture slides are in `docs/` too: `capIV_Validation_1_59.pdf` (validation and metrics), `capV_Supervised_01_Regression_01.pdf` (75 slides), `capV_Supervised_02_Classification_02.pdf` (99), `capV_Supervised_03_Classification.pdf` (90). Cite slide numbers from these files, checked against the PDF, never from memory. Useful capIV slides: cross-validation 8-9, FN vs FP 27-29, accuracy and imbalance 30-31 and 58, sensitivity/specificity/GM 32-34, precision and recall 36-38, F1 39, ROC-AUC 44-48. PR-AUC is not in the lecture (source: scikit-learn).
-- Status (9 December 2026): M1 is finished and reviewed. M2 has started: the work split is agreed and step 0 (shared setup) in `notebooks/m2_models.ipynb` is done and reproduces the M1 baseline. Next: 2.1a, 2.1b and 2.2 in parallel, see "M2 plan" below.
+- Status (9 December 2026): M1 is finished and reviewed. M2 has started: the work split is agreed and step 0 (shared setup) in `notebooks/m2_models.ipynb` is done, reproduces the M1 baseline and is pushed (commit 13dcf89). Next: 2.1a, 2.1b and 2.2 in parallel, see "M2 plan" below.
 
 ## M2 requirements (`docs/Practical_Project_M2_26_27.docx`)
 - 2.1 Supervised: justified shortlist of classifiers for a binary problem; data prepared for the classifiers; cross-validation when comparing candidates; fine-tuning; metrics chosen from the data; justified comparison.
@@ -60,7 +60,8 @@ The parts run in parallel. The only dependency: 2.2 needs the best 2.1 models. U
 - 13 December: final check and submission by 23:59 (zip `*.ipynb`, `*.csv`, `*.doc`, `*.ppt`, named `FirstLast_number_FirstLast_number`).
 - 14 or 15 December: presentation, 10 minutes, equal time for every member.
 
-### Step 0, shared setup (Petar), what it must contain
+### Step 0, shared setup (Petar), what it contains
+Done on 9 December; every point below is in the notebook (sections 0.1 to 0.6). Running step 0 takes a few seconds.
 1. Imports, `RANDOM_STATE = 42`, relative paths (`../data/interim`, `../report/figures`), the `MONTHS` list (as in M1 cell 1).
 2. Load `train_clean.csv` and `test_clean.csv`; `TARGET = "is_canceled"`; `X_train`, `y_train`, `X_test`, `y_test`. Assert the shapes: 52,430 and 30,628 rows, 23 features.
 3. The preprocessor: copy the column lists (M1 cell 53) and the `ColumnTransformer` (M1 cell 56) unchanged, so the code is readable in the M2 notebook. Check that it produces 43 columns. Do not use `*_prepared.csv` for anything that is cross-validated.
@@ -73,7 +74,7 @@ The parts run in parallel. The only dependency: 2.2 needs the best 2.1 models. U
    - `results_table()`: `RESULTS` as a DataFrame sorted by `PRIMARY_METRIC`, rounded to 3 decimals. `results_table(with_std=True)` also shows the standard deviations.
    - `BEST_MODELS = {}`: name -> tuned pipeline (unfitted, e.g. `search.best_estimator_` or a pipeline with the best params), filled by 2.1a and 2.1b for 2.2 and the final test.
 8. A short markdown cell on the metric choice (M2 2.1 "metrics selected based on the characteristics of the data"): 25.9% / 32.5% cancelled, Dummy accuracy 0.741 with F1 0, cost of a false negative (empty room, lost revenue) vs a false positive (overbooking, guest without a room), lecture capIV slides 27-39 and 44-48.
-9. Check: `evaluate("Dummy", DummyClassifier(strategy="most_frequent"))` and `evaluate("LogReg (M1 baseline)", LogisticRegression(max_iter=1000, random_state=RANDOM_STATE))` must give accuracy 0.741 / 0.803, ROC-AUC 0.785 and F1 0.497 for LogReg, as in M1. If not, the setup differs from M1 and must be fixed before anyone builds on it.
+9. Check: `evaluate("Dummy (most frequent)", DummyClassifier(strategy="most_frequent"))` and `evaluate("LogReg (M1 baseline)", LogisticRegression(max_iter=1000, random_state=RANDOM_STATE))` must give accuracy 0.741 / 0.803, ROC-AUC 0.785 and F1 0.497 for LogReg, as in M1. If not, the setup differs from M1 and must be fixed before anyone builds on it.
 
 ### Rules for 2.1a and 2.1b
 - Every model: first `evaluate(...)` with default or sensible settings, then a small search (`GridSearchCV` or `RandomizedSearchCV` with `cv=cv`, `scoring=SCORING`, `refit=PRIMARY_METRIC`, `n_jobs=-1`) on the whole pipeline, parameter names `model__<param>`. Store the tuned version with `evaluate("<Model> (tuned)", ...)` so default vs tuned is visible.
