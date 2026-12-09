@@ -11,7 +11,7 @@ Hotel Booking Demand (Antonio, Almeida and Nunes 2019, Data in Brief 22), `data/
 Target: `is_canceled` (1 = cancelled). Moment of prediction: before arrival.
 
 Decisions already made in M1 (do not change without the team agreeing):
-- Removed as leakage: `reservation_status`, `reservation_status_date`, `assigned_room_type`, `booking_changes`, `days_in_waiting_list`, `country`, `required_car_parking_spaces`.
+- Removed as leakage: `reservation_status`, `reservation_status_date`, `assigned_room_type`, `booking_changes`, `country`, `required_car_parking_spaces`. `days_in_waiting_list` is kept (known before arrival; team decision, December 2026).
 - Time split: arrivals 2015-2016 = train, 2017 = test. The test set is only used for the final evaluation in M2.
 - Exact duplicate rows removed from train and test; invalid rows (0 guests, adr > 1000) removed from train only.
 - All fitted preprocessing lives in the scikit-learn `ColumnTransformer` from Part 3 and must be fitted on training data only (inside the CV `Pipeline` in M2).
