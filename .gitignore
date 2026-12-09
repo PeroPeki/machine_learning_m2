@@ -17,3 +17,6 @@ Thumbs.db
 
 # Office lock files
 ~$*
+
+# Claude Code instructions (local only)
+CLAUDE.md
