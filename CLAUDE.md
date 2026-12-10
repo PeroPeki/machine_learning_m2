@@ -57,7 +57,8 @@ The parts run in parallel. The only dependency: 2.2 needs the best 2.1 models. T
 ### Timeline
 - 9 December: step 0 done and checked against the M1 baseline, pushed.
 - 10 December: 2.1a and 2.1b models finished (earlier than planned), merged and pushed, `BEST_MODELS` filled.
-- 11 December: Jakub runs clustering as pre-processing on `BEST_MODELS`; Petar writes the shortlist justification and the 2.1 comparison and finishes the threshold choice.
+- 10 December, evening: Petar wrote the shortlist justification, the 2.1 comparison, the thresholds and the check over time (earlier than planned), pushed.
+- 11 December: Jakub runs clustering as pre-processing on `BEST_MODELS`.
 - 12 December: Petar runs the final test evaluation; Restart & Run All of the whole notebook; report and slides written.
 - 13 December: final check and submission by 23:59 (zip `*.ipynb`, `*.csv`, `*.doc`, `*.ppt`, named `FirstLast_number_FirstLast_number`).
 - 14 or 15 December: presentation, 10 minutes, equal time for every member.
