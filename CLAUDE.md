@@ -6,7 +6,7 @@ Group project for the Machine Learning course (1st year MEI/MEB, Coimbra Enginee
 - M2: supervised learning (shortlist of classifiers, cross-validation, fine-tuning, metrics chosen from the data) and unsupervised learning (test whether clustering as a preprocessing step improves the classifiers, evaluated with unsupervised metrics).
 - The assignment texts in `docs/` are the source of truth. When a change relates to a requirement, name the point (for example "M1 point 3", "M2 2.2").
 - Lecture slides are in `docs/` too: `capIV_Validation_1_59.pdf` (validation and metrics), `capV_Supervised_01_Regression_01.pdf` (75 slides), `capV_Supervised_02_Classification_02.pdf` (99), `capV_Supervised_03_Classification.pdf` (90). Cite slide numbers from these files, checked against the PDF, never from memory. Useful capIV slides: cross-validation 8-9, FN vs FP 27-29, accuracy and imbalance 30-31 and 58, sensitivity/specificity/GM 32-34, precision and recall 36-38, F1 39, ROC-AUC 44-48. PR-AUC is not in the lecture (source: scikit-learn).
-- Status (9 December 2026): M1 is finished and reviewed. M2 has started: the work split is agreed and step 0 (shared setup) in `notebooks/m2_models.ipynb` is done, reproduces the M1 baseline and is pushed (commit 13dcf89). Next: 2.1a, 2.1b and 2.2 in parallel, see "M2 plan" below.
+- Status (10 December 2026): M1 is finished and reviewed. M2: step 0 (shared setup) is done and pushed (commit 13dcf89). 2.1a (Karlo) is done: five models with default and tuned runs, and `BEST_MODELS` holds the tuned Decision Tree and the tuned kNN (results under "2.1a results" below). Next: 2.1b and 2.2, see "M2 plan" below.
 
 ## M2 requirements (`docs/Practical_Project_M2_26_27.docx`)
 - 2.1 Supervised: justified shortlist of classifiers for a binary problem; data prepared for the classifiers; cross-validation when comparing candidates; fine-tuning; metrics chosen from the data; justified comparison.
@@ -83,6 +83,17 @@ Done on 9 December; every point below is in the notebook (sections 0.1 to 0.6). 
 - Class imbalance: `class_weight="balanced"` may be tried as a hyperparameter where the model supports it; say what it does to precision and recall.
 - Figures saved as `report/figures/m2_<part>_<name>.png` (e.g. `m2_21b_rf_importances.png`).
 - 2.1b also does: the comparison table of all 2.1 models (`results_table()`) with a short justified ranking; feature importances of the best tree ensemble; and the final test evaluation.
+
+### 2.1a results (Karlo, 10 December)
+Mean of the 5 shared folds, best ROC-AUC first (ROC-AUC / PR-AUC / F1 / precision / recall):
+- Decision Tree (tuned: `max_depth=15`, `min_samples_leaf=100`): 0.804 / 0.654 / 0.558 / 0.719 / 0.455. Default tree only 0.673 (overfits).
+- kNN (tuned: `n_neighbors=31`, uniform): 0.800 / 0.635 / 0.553 / 0.710 / 0.453. Runs on all 52k rows in a few seconds, no subsample needed.
+- RBF SVM (default): 0.788 / 0.652 / 0.572 / 0.719 / 0.475, but about 45 s per fit. Its grid ran on a stratified 10k subsample; the best subsample params (`C=0.1`, `gamma=0.01`) were worse on all rows (0.784, recall 0.088), so the default is kept.
+- LogReg (tuned: `C=1`, `class_weight="balanced"`): 0.785, same as the baseline; balanced moves recall 0.377 -> 0.709 and precision 0.731 -> 0.462. Linear SVM behaves the same (0.783-0.784).
+- Naive Bayes (tuned: `var_smoothing=0.1`): 0.739, below the baseline.
+- `BEST_MODELS`: "Decision Tree (tuned)" and "kNN (tuned)" (unfitted clones of `search.best_estimator_`).
+- Section 2.1a defines helpers `grid_search(model, param_grid, X, y)` and `search_table(search, top)`, and hides the scikit-learn 1.10 FutureWarning about `C` in LogisticRegression (renamed to `alpha`; `C` is kept so the code runs on older versions). Run time of 2.1a: about 3 minutes, mostly the RBF SVM. A joblib "worker stopped" UserWarning may appear in the LinearSVC search cell; it is harmless.
+- Figures: `m2_21a_logreg_odds_ratios.png`, `m2_21a_dt_depth.png`, `m2_21a_knn_k.png`.
 
 ### Final test evaluation (Petar, 12 December)
 - Only after all choices are made. Fit the 1 to 3 best pipelines from `BEST_MODELS` (and the LogReg baseline for reference) on the whole `X_train`, evaluate once on `X_test` with the same metrics, plus confusion matrix and ROC/PR curves.
